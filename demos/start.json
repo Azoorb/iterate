@@ -1,0 +1,14 @@
+{
+  "title": "iterate",
+  "credit": "A cube that moves. You decide what comes next.",
+  "steps": [
+    "wait 1.5",
+    "hold ArrowRight 1",
+    "hold ArrowRight+ArrowUp 0.6",
+    "hold ArrowLeft 1.4",
+    "wait 0.3",
+    "point 0.75 0.7 1.6",
+    "drag 0.75 0.7 0.5 0.5 1.4",
+    "wait 0.7"
+  ]
+}

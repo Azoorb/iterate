@@ -19,7 +19,7 @@
 ## Traiter une idée
 
 1. Estimer le nombre de lignes nécessaires.
-2. 100 lignes au plus : la développer. Sinon : la refuser et expliquer pourquoi en une ou deux phrases.
+2. 100 lignes au plus : la développer, avec son scénario vidéo (`docs/videos.md`). Sinon : la refuser et expliquer pourquoi en une ou deux phrases.
 
 ## Règle des 100 lignes
 

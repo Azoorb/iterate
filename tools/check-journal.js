@@ -9,7 +9,8 @@ const LIMIT = 100;
 const MAX_WIDTH = 120; // anything longer is several lines crammed into one
 const PROTECTED = [
   'vendor', '.githooks', '.github', 'tools/check-journal.js', 'tools/build-site.sh', 'tools/release-notes.js',
-  'tools/smoke-test.js', 'save.js', 'version.js', 'LICENSE', 'selection.js', 'CLAUDE.md', 'docs',
+  'tools/smoke-test.js', 'tools/browser.js', 'tools/record.js',
+  'save.js', 'version.js', 'LICENSE', 'selection.js', 'CLAUDE.md', 'docs',
 ];
 const TYPES = ['idea', 'fix', 'maintenance'];
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
