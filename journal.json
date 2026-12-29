@@ -28,5 +28,11 @@
     "date": "2026-12-29",
     "type": "maintenance",
     "title": "Limite sur les suppressions et fichiers protégés"
+  },
+  {
+    "id": 6,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "Un lien par version du jeu"
   }
 ]

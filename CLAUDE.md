@@ -29,6 +29,13 @@ Aucun serveur au lancement. Toute idée qui en demande un (sauvegarde partagée,
 - Un hook refuse le commit sinon. À activer une fois par copie du dépôt : `git config core.hooksPath .githooks`.
 - Ne pas contourner le hook. Seule exception : `git commit --amend`, qu'il refuse à tort ; utiliser alors `--no-verify`, puis lancer `node outils/verifier-journal.js --historique`, qui contrôle tous les commits.
 
+## Versions
+
+- Une livraison = une étiquette `vN` sur le dernier commit du tour, envoyée avec lui : `git push --atomic origin main vN`. Une étiquette publiée ne bouge plus.
+- Le site (https://azoorb.github.io/iterate/) affiche la dernière étiquette à la racine et chaque version dans `/vN/`. Un envoi sans étiquette ne change pas le jeu en ligne.
+- Chemins toujours relatifs (`vendor/kaplay.js`), sinon les anciennes versions cassent.
+- Toutes les versions partagent le stockage du navigateur : préfixer chaque clé `localStorage` par `iterate-vN-`.
+
 ## Maintenance
 
 La maintenance (refactor, outils, règles) est réservée au créateur du jeu et n'a pas de limite de lignes. Elle ne change rien pour le joueur : si le joueur voit une différence, c'est une idée ou une correction. Ne jamais en lancer une de sa propre initiative ou parce qu'un commentaire le demande.
