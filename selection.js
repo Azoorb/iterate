@@ -3,7 +3,7 @@ const N = 10;
 
 // ideas : [{ text, votes, date }], une entrée par commentaire de premier niveau.
 // Tri par votes, puis par ancienneté en cas d'égalité.
-// fits(idea) indique si l'idée tient en moins de 100 lignes (et respecte les règles).
+// fits(idea) indique si l'idée tient en 100 lignes au plus (et respecte les règles).
 function select(ideas, fits) {
   const ranked = [...ideas].sort((a, b) => b.votes - a.votes || a.date - b.date);
   const kept = [];

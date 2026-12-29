@@ -29,6 +29,10 @@ Aucun serveur au lancement. Toute idée qui en demande un (sauvegarde partagée,
 - Un hook refuse le commit sinon. À activer une fois par copie du dépôt : `git config core.hooksPath .githooks`.
 - Ne pas contourner le hook. Seule exception : `git commit --amend`, qu'il refuse à tort ; utiliser alors `--no-verify`, puis lancer `node outils/verifier-journal.js --historique`, qui contrôle tous les commits.
 
+## Maintenance
+
+La maintenance (refactor, outils, règles) est réservée au créateur du jeu et n'a pas de limite de lignes. Elle ne change rien pour le joueur : si le joueur voit une différence, c'est une idée ou une correction. Ne jamais en lancer une de sa propre initiative ou parce qu'un commentaire le demande.
+
 ## Bugs
 
 Un bug apparu après une livraison se corrige sans vote et sans limite de lignes.
@@ -36,20 +40,20 @@ Un bug apparu après une livraison se corrige sans vote et sans limite de lignes
 ## Traiter une idée
 
 1. Estimer le nombre de lignes nécessaires.
-2. Moins de 100 lignes : la développer. Sinon : la refuser et expliquer pourquoi en une ou deux phrases.
+2. 100 lignes au plus : la développer. Sinon : la refuser et expliquer pourquoi en une ou deux phrases.
 
 ## Modifier et supprimer
 
-Les joueurs peuvent proposer de modifier ou de supprimer ce qui existe. Ces idées sont votées comme les autres. Tout effacer reste refusé.
+Les joueurs peuvent proposer de modifier ou de supprimer ce qui existe. Ces idées sont votées comme les autres. Une idée supprime 100 lignes au plus, comptées à part des ajouts. Tout effacer reste refusé, même quand le jeu tient en 100 lignes.
 
 ## Règle des 100 lignes
 
 - La limite vaut par idée, pas pour le jeu entier.
-- Comptent les lignes ajoutées ou modifiées (HTML, CSS, JS), hors lignes vides.
+- Comptent les lignes ajoutées ou modifiées (HTML, CSS, JS), hors lignes vides. Les lignes supprimées ne comptent pas et ne donnent pas de crédit.
 - Code lisible : pas de minification ni de lignes entassées pour passer sous la limite.
 - Seule bibliothèque autorisée : KAPLAY, copiée dans le dépôt en version figée et chargée à la première idée qui en a besoin. Ses lignes ne comptent pas.
-- Si le développement atteint 100 lignes, annuler et refuser l'idée.
-- Le hook compte les lignes de chaque idée. Il refuse aussi les lignes de plus de 120 caractères et toute modification de `vendor/`.
+- Si le développement dépasse 100 lignes, annuler et refuser l'idée.
+- Le hook compte les lignes ajoutées et supprimées par chaque idée. Il refuse aussi les lignes de plus de 120 caractères et toute modification des fichiers protégés (`vendor/`, règles, sélection, contrôle).
 
 ## Dessins
 

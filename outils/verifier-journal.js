@@ -1,5 +1,5 @@
 // Vérifie que chaque commit ajoute une entrée à journal.json,
-// et qu'une idée tient en moins de 100 lignes.
+// et qu'une idée ajoute 100 lignes au plus et en supprime 100 au plus.
 //   node outils/verifier-journal.js              le commit en préparation (hook pre-commit)
 //   node outils/verifier-journal.js --historique tous les commits déjà faits
 const { execFileSync } = require('child_process');
@@ -7,6 +7,7 @@ const { execFileSync } = require('child_process');
 const FILE = 'journal.json';
 const LIMIT = 100;
 const MAX_WIDTH = 120; // au-delà, ce sont des lignes entassées
+const PROTECTED = ['vendor', '.githooks', 'outils/verifier-journal.js', 'selection.js', 'CLAUDE.md'];
 const TYPES = ['idee', 'correction', 'maintenance'];
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
@@ -50,28 +51,35 @@ function compare(before, after) {
   return after.slice(old.length).flatMap((entry, i) => checkEntry(entry, old.length + i + 1));
 }
 
-// Lignes ajoutées ou modifiées, hors lignes vides, dans le code du jeu.
-function addedLines(range) {
+// Lignes ajoutées et supprimées, hors lignes vides, dans le code du jeu.
+// Une ligne modifiée compte dans les deux.
+function changedLines(range) {
   const diff = git('diff', '--no-color', '--no-ext-diff', '-M', '-U0', ...range, '--',
     '*.html', '*.css', '*.js', '*.mjs', ':!vendor', ':!outils');
-  const lines = [];
+  const added = [];
+  const removed = [];
   let inHunk = false;
   for (const line of diff.split('\n')) {
     if (line.startsWith('diff --git')) inHunk = false;
     else if (line.startsWith('@@')) inHunk = true;
-    else if (inHunk && line.startsWith('+') && line.slice(1).trim()) lines.push(line.slice(1));
+    else if (inHunk && line.slice(1).trim()) {
+      if (line.startsWith('+')) added.push(line.slice(1));
+      if (line.startsWith('-')) removed.push(line.slice(1));
+    }
   }
-  return lines;
+  return { added, removed };
 }
 
 function checkSize(label, range) {
   const errors = [];
-  const lines = addedLines(range);
-  if (lines.length >= LIMIT) errors.push(`${lines.length} lignes de code : une idée doit en faire moins de ${LIMIT}`);
-  const wide = lines.filter((line) => line.length > MAX_WIDTH).length;
+  const { added, removed } = changedLines(range);
+  if (added.length > LIMIT) errors.push(`${added.length} lignes ajoutées : une idée en ajoute ${LIMIT} au plus`);
+  if (removed.length > LIMIT) errors.push(`${removed.length} lignes supprimées : une idée en supprime ${LIMIT} au plus`);
+  const wide = added.filter((line) => line.length > MAX_WIDTH).length;
   if (wide) errors.push(`${wide} ligne(s) de plus de ${MAX_WIDTH} caractères`);
-  if (git('diff', '--name-only', ...range, '--', 'vendor')) errors.push('une idée ne peut pas toucher à vendor/');
-  if (!errors.length) console.log(`✓ ${label} : ${lines.length} lignes de code sur ${LIMIT - 1} possibles`);
+  const touched = git('diff', '--name-only', '--no-renames', ...range, '--', ...PROTECTED).trim();
+  if (touched) errors.push(`fichier protégé modifié : ${touched.split('\n').join(', ')}`);
+  if (!errors.length) console.log(`✓ ${label} : ${added.length} lignes ajoutées et ${removed.length} supprimées (${LIMIT} au plus de chaque)`);
   return errors;
 }
 
