@@ -70,5 +70,11 @@
     "date": "2026-12-29",
     "type": "maintenance",
     "title": "Architecture pour les langues"
+  },
+  {
+    "id": 13,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "Règles réparties par sujet dans docs/"
   }
 ]
