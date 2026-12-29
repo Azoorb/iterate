@@ -1,4 +1,4 @@
-"""Outils de dessin en pixel art : palette commune, formes et export PNG."""
+"""Pixel art toolkit: shared palette, shapes and PNG export."""
 import math, pathlib, struct, zlib
 
 PAL = {'k': '#1a1c2c', 'w': '#f4f4f4', 's': '#94b0c2', 'o': '#ef7d57', 'O': '#b13e53',

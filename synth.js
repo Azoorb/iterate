@@ -1,4 +1,4 @@
-// Synthétiseur rétro : joue des partitions écrites en texte, sans fichier audio.
+// Retro synthesizer: plays scores written as text, no audio files.
 //
 //   const song = {
 //     bpm: 120,
@@ -7,20 +7,20 @@
 //       { volume: 0.8, notes: 'kick:2 snare:2 kick:2 snare:2' },
 //     ],
 //   };
-//   synth.play(song);   // musique en boucle, remplace la précédente
-//   synth.effect(song); // bruitage, joué une fois
+//   synth.play(song);   // looping music, replaces the current one
+//   synth.effect(song); // sound effect, played once
 //   synth.stop();
 //   synth.muted = true;
 //
-// Une note s'écrit nom:durée, en croches. « - » est un silence, « A4+C5:2 » un accord.
+// A note is name:length, in eighth notes. "-" is a rest, "A4+C5:2" a chord.
 const synth = (() => {
-  const LOOKAHEAD = 1.5; // secondes programmées d'avance, assez pour un onglet ralenti en arrière-plan
+  const LOOKAHEAD = 1.5; // seconds scheduled ahead, enough for a throttled background tab
   const SEMITONES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   const INSTRUMENTS = {
     lead: { duty: 0.25, decay: 1.2, echo: 0.28, vibrato: 8 },
     soft: { duty: 0.5, decay: 1.2, echo: 0.28, vibrato: 8 },
     arp: { duty: 0.125, decay: 9, echo: 0.2 },
-    bass: { decay: 2 }, // sans duty : onde triangle
+    bass: { decay: 2 }, // no duty: triangle wave
   };
   const DRUMS = {
     kick: { gain: 1.6, decay: 14, length: 0.16 },
@@ -33,7 +33,7 @@ const synth = (() => {
 
   function frequency(name) {
     const [, letter, sharp, octave] = name.match(/^([A-G])(#?)(\d)$/) ?? [];
-    if (!letter) throw new Error(`note inconnue : ${name}`);
+    if (!letter) throw new Error(`unknown note: ${name}`);
     return 440 * 2 ** ((SEMITONES[letter] + sharp.length - 9) / 12 + Number(octave) - 4);
   }
 
@@ -41,7 +41,7 @@ const synth = (() => {
     let at = 0;
     const events = notes.trim().split(/\s+/).map((item) => {
       const [names, length] = item.split(':');
-      if (!(Number(length) > 0)) throw new Error(`durée invalide : ${item}`);
+      if (!(Number(length) > 0)) throw new Error(`invalid length: ${item}`);
       const sounds = names === '-' ? [] : names.split('+').map((name) => (
         DRUMS[name] ? { drum: DRUMS[name] } : { frequency: frequency(name) }
       ));
@@ -52,7 +52,7 @@ const synth = (() => {
     return { events, length: at };
   }
 
-  // Volume d'un son : attaque nette, puis extinction progressive.
+  // Volume of a sound: sharp attack, then gradual decay.
   function envelope(start, length, decay, target, peak = 1) {
     const gain = new GainNode(context, { gain: 0 });
     gain.gain.setValueAtTime(0, start);
@@ -97,7 +97,7 @@ const synth = (() => {
     source.stop(start + length + 0.03);
   }
 
-  // Prépare une partition : ses pistes, leur écho, et toutes ses notes dans l'ordre.
+  // Prepares a score: its tracks, their echo, and all its notes in order.
   function load(song) {
     const eighth = 30 / song.bpm;
     const master = new GainNode(context);
@@ -105,7 +105,7 @@ const synth = (() => {
     let duration = 0;
     for (const { instrument = 'lead', volume = 0.5, notes: text } of song.tracks) {
       const voice = INSTRUMENTS[instrument];
-      if (!voice) throw new Error(`instrument inconnu : ${instrument}`);
+      if (!voice) throw new Error(`unknown instrument: ${instrument}`);
       const { events, length } = parse(text);
       const target = new GainNode(context, { gain: volume });
       target.connect(master);
@@ -131,13 +131,13 @@ const synth = (() => {
     else playNote(pitch, origin + at, length, voice, target);
   }
 
-  // Jamais de son avant une action du joueur.
+  // Never any sound before the player does something.
   function wake() {
     if (navigator.userActivation?.hasBeenActive === false) return false;
     if (!context) {
       context = new AudioContext();
       output = new GainNode(context, { gain: muted ? 0 : 1 });
-      // Écrête en douceur : trop de sons à la fois ne saturent pas.
+      // Soft clipping: many sounds at once do not distort.
       const curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 4) / 2);
       output.connect(new GainNode(context, { gain: 0.25 }))
         .connect(new WaveShaperNode(context, { curve })).connect(context.destination);
@@ -162,13 +162,13 @@ const synth = (() => {
     play(song) {
       if (!wake()) return false;
       const { master, duration, notes } = load(song);
-      if (!notes.length) throw new Error('partition vide');
+      if (!notes.length) throw new Error('empty score');
       stop();
       let next = 0;
       let origin = context.currentTime + 0.05;
       const pump = () => {
         const now = context.currentTime;
-        if (origin + notes[next].at < now) origin = now - notes[next].at; // en retard : on reprend ici
+        if (origin + notes[next].at < now) origin = now - notes[next].at; // running late: resume from here
         while (origin + notes[next].at < now + LOOKAHEAD) {
           schedule(notes[next], origin);
           next += 1;

@@ -26,10 +26,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Contrôler le journal et les 100 lignes
-        run: node outils/verifier-journal.js --historique
-      - name: Assembler les versions
-        run: sh outils/site.sh _site
+      - name: Check the journal and the 100-line limit
+        run: node tools/check-journal.js --history
+      - name: Build every version
+        run: sh tools/build-site.sh _site
       - uses: actions/upload-pages-artifact@v5
       - id: deploy
         uses: actions/deploy-pages@v5
@@ -46,10 +46,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Créer les releases manquantes
+      - name: Create missing releases
         run: |
           for tag in $(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=version:refname); do
             gh release view "$tag" >/dev/null 2>&1 && continue
-            node outils/notes-version.js "$tag" > notes.md
+            node tools/release-notes.js "$tag" > notes.md
             gh release create "$tag" --verify-tag --title "$tag" --notes-file notes.md
           done

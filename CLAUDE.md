@@ -8,11 +8,13 @@ Lire le fichier concerné **avant** de commencer :
 
 | Pour… | Lire |
 |---|---|
-| choisir, juger ou développer une idée | `docs/idees.md` |
-| committer, corriger un bug ou livrer une version | `docs/livraison.md` |
-| ajouter une image ou une animation | `docs/dessins.md` |
-| ajouter une musique ou un bruitage | `docs/sons.md` |
-| afficher un texte | `docs/langues.md` |
+| choisir, juger ou développer une idée | `docs/ideas.md` |
+| committer, corriger un bug ou livrer une version | `docs/delivery.md` |
+| ajouter une image ou une animation | `docs/art.md` |
+| ajouter une musique ou un bruitage | `docs/sound.md` |
+| afficher un texte | `docs/languages.md` |
+
+Le code est en anglais : noms, commentaires, messages, noms de fichiers et titres du journal. Les règles de `docs/` restent en français.
 
 Une nouvelle règle va dans le fichier de son sujet, pas ici. Un sujet nouveau a son propre fichier et sa ligne dans ce tableau.
 
@@ -22,4 +24,4 @@ La maintenance (refactor, outils, règles) est réservée au créateur du jeu et
 
 Les garde-fous s'appliquent toujours :
 
-@docs/garde-fous.md
+@docs/guardrails.md

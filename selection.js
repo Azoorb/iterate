@@ -1,9 +1,9 @@
-// Nombre d'idées visé à chaque tour.
+// Number of ideas to build each round.
 const N = 10;
 
-// ideas : [{ text, votes, date }], une entrée par commentaire de premier niveau.
-// Tri par votes, puis par ancienneté en cas d'égalité.
-// fits(idea) indique si l'idée tient en 100 lignes au plus (et respecte les règles).
+// ideas: [{ text, votes, date }], one entry per top-level comment.
+// Sorted by votes, then oldest first when tied.
+// fits(idea) tells whether the idea fits in 100 lines (and follows the rules).
 function select(ideas, fits) {
   const ranked = [...ideas].sort((a, b) => b.votes - a.votes || a.date - b.date);
   const kept = [];

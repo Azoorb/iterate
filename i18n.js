@@ -1,14 +1,14 @@
-// Textes du jeu, un fichier par langue dans lang/.
+// Game texts, one file per language in lang/.
 //
-//   t('hello')                   // « Bonjour » ou « Hello », selon le joueur
-//   t('coins', { count: 3 })     // accord selon le nombre
+//   t('hello')                   // "Hello" or "Bonjour", depending on the player
+//   t('coins', { count: 3 })     // picks singular or plural
 //
-// Dans lang/en.js :
+// In lang/en.js:
 //   hello: 'Hello',
 //   coins: { one: '{count} coin', other: '{count} coins' },
 //
-// La langue est celle du navigateur, ou celle de l'adresse (?lang=fr).
-// Un texte absent d'une langue s'affiche en anglais.
+// The language is the browser's, or the one in the address (?lang=fr).
+// A text missing from a language shows in English.
 const i18n = (() => {
   const REFERENCE = 'en';
   const texts = {};
@@ -30,7 +30,7 @@ const i18n = (() => {
   return {
     get language() { return language; },
     set language(code) {
-      if (!has(code)) throw new Error(`langue inconnue : ${code}`);
+      if (!has(code)) throw new Error(`unknown language: ${code}`);
       use(code);
     },
     get languages() { return Object.keys(texts); },
@@ -41,7 +41,7 @@ const i18n = (() => {
     translate(key, values = {}) {
       const code = has(language, key) ? language : REFERENCE;
       if (!has(code, key)) {
-        console.warn(`texte manquant : ${key}`);
+        console.warn(`missing text: ${key}`);
         return key;
       }
       let text = texts[code][key];

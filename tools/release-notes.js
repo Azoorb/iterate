@@ -1,5 +1,5 @@
-// Écrit les notes d'une version à partir de journal.json, en Markdown.
-//   node outils/notes-version.js v0.2.0
+// Writes the release notes of a version from journal.json, as Markdown.
+//   node tools/release-notes.js v0.2.0
 const { execFileSync } = require('child_process');
 
 const SITE = 'https://azoorb.github.io/iterate';
@@ -13,11 +13,11 @@ function journal(tag) {
 const tag = process.argv[2];
 const tags = git('tag', '--list', 'v[0-9]*.[0-9]*.[0-9]*', '--sort=version:refname').trim().split('\n');
 const position = tags.indexOf(tag);
-if (position < 0) throw new Error(`étiquette inconnue : ${tag}`);
+if (position < 0) throw new Error(`unknown tag: ${tag}`);
 
 const entries = journal(tag).slice(journal(tags[position - 1]).length);
-const ideas = entries.filter((entry) => entry.type === 'idee').sort((a, b) => b.votes - a.votes);
-const fixes = entries.filter((entry) => entry.type === 'correction');
+const ideas = entries.filter((entry) => entry.type === 'idea').sort((a, b) => b.votes - a.votes);
+const fixes = entries.filter((entry) => entry.type === 'fix');
 
 const notes = [`**[▶ Play ${tag}](${SITE}/${tag}/)**`];
 if (position === 0) notes.push('The starting point: a cube that moves. Everything after this comes from players.');

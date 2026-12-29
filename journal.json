@@ -76,5 +76,11 @@
     "date": "2026-12-29",
     "type": "maintenance",
     "title": "Règles réparties par sujet dans docs/"
+  },
+  {
+    "id": 14,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "Code and file names in English"
   }
 ]
