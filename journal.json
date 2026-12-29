@@ -88,5 +88,11 @@
     "date": "2026-12-29",
     "type": "maintenance",
     "title": "Player saves that carry over to the next version"
+  },
+  {
+    "id": 16,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "Automatic test that plays the game before publishing"
   }
 ]
