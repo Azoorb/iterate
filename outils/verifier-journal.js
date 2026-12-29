@@ -1,11 +1,14 @@
-// Vérifie que chaque commit ajoute une entrée à journal.json.
+// Vérifie que chaque commit ajoute une entrée à journal.json,
+// et qu'une idée tient en moins de 100 lignes.
 //   node outils/verifier-journal.js              le commit en préparation (hook pre-commit)
 //   node outils/verifier-journal.js --historique tous les commits déjà faits
 const { execFileSync } = require('child_process');
 
 const FILE = 'journal.json';
+const LIMIT = 100;
+const MAX_WIDTH = 120; // au-delà, ce sont des lignes entassées
 const TYPES = ['idee', 'correction', 'maintenance'];
-const git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
 
 // Contenu du journal dans une révision ('' désigne ce qui est indexé), ou null s'il n'existe pas.
@@ -47,12 +50,40 @@ function compare(before, after) {
   return after.slice(old.length).flatMap((entry, i) => checkEntry(entry, old.length + i + 1));
 }
 
+// Lignes ajoutées ou modifiées, hors lignes vides, dans le code du jeu.
+function addedLines(range) {
+  const diff = git('diff', '--no-color', '--no-ext-diff', '-M', '-U0', ...range, '--',
+    '*.html', '*.css', '*.js', '*.mjs', ':!vendor', ':!outils');
+  const lines = [];
+  let inHunk = false;
+  for (const line of diff.split('\n')) {
+    if (line.startsWith('diff --git')) inHunk = false;
+    else if (line.startsWith('@@')) inHunk = true;
+    else if (inHunk && line.startsWith('+') && line.slice(1).trim()) lines.push(line.slice(1));
+  }
+  return lines;
+}
+
+function checkSize(label, range) {
+  const errors = [];
+  const lines = addedLines(range);
+  if (lines.length >= LIMIT) errors.push(`${lines.length} lignes de code : une idée doit en faire moins de ${LIMIT}`);
+  const wide = lines.filter((line) => line.length > MAX_WIDTH).length;
+  if (wide) errors.push(`${wide} ligne(s) de plus de ${MAX_WIDTH} caractères`);
+  if (git('diff', '--name-only', ...range, '--', 'vendor')) errors.push('une idée ne peut pas toucher à vendor/');
+  if (!errors.length) console.log(`✓ ${label} : ${lines.length} lignes de code sur ${LIMIT - 1} possibles`);
+  return errors;
+}
+
 function check(label, before, after) {
   let errors;
   try {
-    errors = compare(read(before), read(after));
+    const entries = read(after);
+    errors = compare(read(before), entries);
+    const range = after ? [before, after] : ['--cached', before];
+    if (!errors.length && entries.at(-1).type === 'idee') errors = checkSize(label, range);
   } catch (error) {
-    errors = [`journal illisible : ${error.message}`];
+    errors = [`contrôle impossible : ${error.message}`];
   }
   for (const error of errors) console.error(`✗ ${label} : ${error}`);
   return errors.length === 0;
@@ -69,6 +100,6 @@ if (process.argv.includes('--historique')) {
   ok = checked.length > 0 && checked.map((commit) => check(commit.slice(0, 7), `${commit}^`, commit)).every(Boolean);
   console.log(`${checked.length} commit(s) contrôlé(s)`);
 } else {
-  ok = check('commit refusé', 'HEAD', '');
+  ok = check('ce commit', 'HEAD', '');
 }
 process.exitCode = ok ? 0 : 1;

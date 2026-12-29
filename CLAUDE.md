@@ -49,6 +49,7 @@ Les joueurs peuvent proposer de modifier ou de supprimer ce qui existe. Ces idé
 - Code lisible : pas de minification ni de lignes entassées pour passer sous la limite.
 - Seule bibliothèque autorisée : KAPLAY, copiée dans le dépôt en version figée et chargée à la première idée qui en a besoin. Ses lignes ne comptent pas.
 - Si le développement atteint 100 lignes, annuler et refuser l'idée.
+- Le hook compte les lignes de chaque idée. Il refuse aussi les lignes de plus de 120 caractères et toute modification de `vendor/`.
 
 ## Dessins
 
