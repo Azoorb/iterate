@@ -5,7 +5,6 @@ set -eu
 out=$1
 latest=
 for tag in $(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=version:refname); do
-  grep -qF "/iterate/$tag/" README.md || { echo "README.md : il manque le lien de $tag" >&2; exit 1; }
   mkdir -p "$out/$tag"
   git archive "$tag" | tar -x -C "$out/$tag"
   latest=$tag

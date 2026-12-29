@@ -10,12 +10,8 @@ Move with the arrow keys, or hold your mouse or finger where you want to go.
 
 ## Every version
 
-Each version stays playable forever at its own link.
+Each version stays playable forever at its own link: **[see all versions](https://github.com/Azoorb/iterate/releases)**, with the ideas they added and who posted them.
 
-| Version | Date | What changed |
-|---|---|---|
-| [v0.1.0](https://azoorb.github.io/iterate/v0.1.0/) | 2026-12-29 | A cube that moves |
-
-Every idea added to the game is listed in [journal.json](journal.json), with its author.
+The full list of changes is in [journal.json](journal.json).
 
 Built with [KAPLAY](https://kaplayjs.com).

@@ -8,7 +8,8 @@ const FILE = 'journal.json';
 const LIMIT = 100;
 const MAX_WIDTH = 120; // au-delà, ce sont des lignes entassées
 const PROTECTED = [
-  'vendor', '.githooks', '.github', 'outils/verifier-journal.js', 'outils/site.sh', 'selection.js', 'CLAUDE.md',
+  'vendor', '.githooks', '.github', 'outils/verifier-journal.js', 'outils/site.sh', 'outils/notes-version.js',
+  'selection.js', 'CLAUDE.md',
 ];
 const TYPES = ['idee', 'correction', 'maintenance'];
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
