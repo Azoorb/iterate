@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "Page vide de départ"
+  },
+  {
+    "id": 2,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "Licence de KAPLAY"
+  },
+  {
+    "id": 3,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "Journal des idées et contrôle à chaque commit"
+  }
+]

@@ -22,6 +22,13 @@ Jeu construit par intelligence collective : on part d'une page vide, et chaque v
 
 Aucun serveur au lancement. Toute idée qui en demande un (sauvegarde partagée, classement, messages entre joueurs...) est refusée, et l'idée suivante prend sa place. La progression d'un joueur peut rester dans son navigateur.
 
+## Journal
+
+- Chaque commit ajoute **une** entrée à la fin de `journal.json`, et une idée = un commit. Les anciennes entrées ne changent jamais : retirer une idée est une nouvelle entrée.
+- Champs : `id` (numéro suivant), `date`, `type` (`idee`, `correction` ou `maintenance`), `title`. Pour une idée, en plus : `author` (pseudo Reddit), `votes`, `url` (lien du commentaire).
+- Un hook refuse le commit sinon. À activer une fois par copie du dépôt : `git config core.hooksPath .githooks`.
+- Ne pas contourner le hook. Seule exception : `git commit --amend`, qu'il refuse à tort ; utiliser alors `--no-verify`, puis lancer `node outils/verifier-journal.js --historique`, qui contrôle tous les commits.
+
 ## Bugs
 
 Un bug apparu après une livraison se corrige sans vote et sans limite de lignes.
