@@ -1,6 +1,6 @@
 # iterate
 
-Jeu construit par intelligence collective : on part d'une page vide (`v0.1.0`) puis d'un cube qui bouge (`v0.2.0`), et chaque version ajoute les idées les mieux votées sur un forum.
+Jeu construit par intelligence collective : on part d'un simple cube qui bouge (`v0.1.0`), et chaque version ajoute les idées les mieux votées sur un forum.
 
 ## Choisir les idées d'un tour
 
@@ -31,10 +31,10 @@ Aucun serveur au lancement. Toute idée qui en demande un (sauvegarde partagée,
 
 ## Versions
 
-Numéros SemVer, `vX.Y.Z` :
+Une version par livraison, jamais par commit. Numéros SemVer, `vX.Y.Z` :
 
-- `Y` augmente à chaque livraison hebdomadaire (`v0.3.0`), et `Z` revient à 0.
-- `Z` augmente pour une correction livrée entre deux tours (`v0.3.1`).
+- `Y` augmente à chaque livraison hebdomadaire (`v0.2.0`), et `Z` revient à 0.
+- `Z` augmente pour une correction livrée entre deux tours (`v0.2.1`).
 - `X` ne change que sur décision du créateur du jeu.
 
 Livrer :
