@@ -9,7 +9,8 @@ const LIMIT = 100;
 const MAX_WIDTH = 120; // anything longer is several lines crammed into one
 const PROTECTED = [
   'vendor', '.githooks', '.github', 'tools/check-journal.js', 'tools/build-site.sh', 'tools/release-notes.js',
-  'tools/smoke-test.js', 'tools/browser.js', 'tools/record.js',
+  'tools/smoke-test.js', 'tools/browser.js', 'tools/record.js', 'tools/validate-demo.js',
+  'tools/demo.schema.json',
   'save.js', 'version.js', 'LICENSE', 'selection.js', 'CLAUDE.md', 'docs',
 ];
 const TYPES = ['idea', 'fix', 'maintenance'];

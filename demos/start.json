@@ -1,14 +1,16 @@
 {
+  "$schema": "../tools/demo.schema.json",
   "title": "iterate",
   "credit": "A cube that moves. You decide what comes next.",
+  "screen": "desktop",
   "steps": [
-    "wait 1.5",
-    "hold ArrowRight 1",
-    "hold ArrowRight+ArrowUp 0.6",
-    "hold ArrowLeft 1.4",
-    "wait 0.3",
-    "point 0.75 0.7 1.6",
-    "drag 0.75 0.7 0.5 0.5 1.4",
-    "wait 0.7"
+    { "action": "wait", "seconds": 1.5 },
+    { "action": "hold", "keys": ["ArrowRight"], "seconds": 1 },
+    { "action": "hold", "keys": ["ArrowRight", "ArrowUp"], "seconds": 0.6 },
+    { "action": "hold", "keys": ["ArrowLeft"], "seconds": 1.4 },
+    { "action": "wait", "seconds": 0.3 },
+    { "action": "point", "at": { "x": 0.75, "y": 0.7 }, "seconds": 1.6 },
+    { "action": "drag", "from": { "x": 0.75, "y": 0.7 }, "to": { "x": 0.5, "y": 0.5 }, "seconds": 1.4 },
+    { "action": "wait", "seconds": 0.7 }
   ]
 }

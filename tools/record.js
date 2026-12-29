@@ -3,17 +3,12 @@
 //   node tools/record.js start   films demos/start.json, which has its own "title"
 // The video is written to videos/. Needs Chrome and ffmpeg.
 //
-// A scenario: { "screen": "desktop" or "phone", "save": { "coins": 3 }, "steps": [...] }
-// Steps, with durations in seconds and positions from 0 to 1 (left to right, top to bottom):
-//   "wait 1"                      nothing happens
-//   "hold ArrowRight 1.5"         holds a key, or several: "hold ArrowRight+ArrowUp 1"
-//   "press Space"                 a quick press
-//   "point 0.2 0.8 1"             holds the mouse or finger at a position
-//   "drag 0.2 0.8 0.9 0.1 1.5"    same, while moving to a second position
+// The format of a scenario is described in tools/demo.schema.json.
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { SCREENS, openGame, wait, withBrowser } = require('./browser');
+const validate = require('./validate-demo');
 
 const ROOT = path.join(__dirname, '..');
 const FPS = 30;
@@ -95,21 +90,10 @@ function addOverlay(title, credit) {
   };
 }
 
-function parse(step) {
-  const [action, ...args] = step.trim().split(/\s+/);
-  const numbers = (list) => {
-    const values = list.map(Number);
-    if (values.some((value) => !(value >= 0))) throw new Error(`invalid step: ${step}`);
-    return values;
-  };
-  const expected = { wait: 1, hold: 2, press: 1, point: 3, drag: 5 }[action];
-  if (args.length !== expected) throw new Error(`invalid step: ${step}`);
-  if (action === 'wait') return { duration: numbers(args)[0] };
-  if (action === 'hold') return { keys: args[0].split('+'), duration: numbers([args[1]])[0] };
-  if (action === 'press') return { keys: args[0].split('+'), duration: PRESS };
-  const values = numbers(args);
-  const from = values.slice(0, 2);
-  return { from, to: action === 'drag' ? values.slice(2, 4) : from, duration: values.at(-1) };
+// Turns a step of the scenario into keys and positions to hold for a duration.
+function plan({ action, keys, at, from = at, to = from, seconds }) {
+  const point = (position) => position && [position.x, position.y];
+  return { keys, from: point(from), to: point(to), duration: action === 'press' ? PRESS : seconds };
 }
 
 function describe(name, demo) {
@@ -153,8 +137,7 @@ function input(send, { width, height, mobile }) {
 
 async function record(browser, origin, demo, { title, credit }, file) {
   const screen = SCREENS[demo.screen ?? 'desktop'];
-  if (!screen) throw new Error(`unknown screen: ${demo.screen}`);
-  const steps = demo.steps.map(parse);
+  const steps = demo.steps.map(plan);
   const length = steps.reduce((total, { duration }) => total + duration, 0);
   if (length > LONGEST) throw new Error(`the scenario lasts ${length} seconds: ${LONGEST} at most`);
 
@@ -183,7 +166,7 @@ async function record(browser, origin, demo, { title, credit }, file) {
     const total = Math.max(1, Math.round(duration * FPS));
     for (let i = 1; i <= total; i++) {
       const at = from && from.map((value, axis) => value + (to[axis] - value) * (i / total));
-      if (from && from !== to) await pointer('move', at);
+      if (from && String(from) !== String(to)) await pointer('move', at);
       const point = at && { x: at[0] * screen.width, y: at[1] * screen.height };
       const held = (keys ?? []).join(' + ').replace(/Arrow(\w+)/g, (_, side) => (
         { Left: '←', Right: '→', Up: '↑', Down: '↓' }[side]));
@@ -204,6 +187,8 @@ async function main() {
   const name = process.argv[2];
   if (!/^[\w-]+$/.test(name ?? '')) throw new Error('usage: node tools/record.js <idea id or scenario name>');
   const demo = JSON.parse(fs.readFileSync(path.join(ROOT, 'demos', `${name}.json`), 'utf8'));
+  const errors = validate(demo);
+  if (errors.length) throw new Error(`demos/${name}.json is not valid\n  ${errors.join('\n  ')}`);
   const file = path.join(ROOT, 'videos', `${name}.mp4`);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const { seconds, problems } = await withBrowser(ROOT, TIMEOUT, (browser, origin) => (

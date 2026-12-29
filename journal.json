@@ -106,5 +106,11 @@
     "date": "2026-12-29",
     "type": "maintenance",
     "title": "Tool that films each idea"
+  },
+  {
+    "id": 19,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "Named fields and a JSON schema for video scenarios"
   }
 ]

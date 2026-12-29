@@ -1,0 +1,99 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Video scenario",
+  "description": "What to play in the game while filming it with tools/record.js.",
+  "type": "object",
+  "required": ["steps"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "title": { "type": "string", "description": "Only for a scenario that is not an idea: ideas use their title in journal.json." },
+    "credit": { "type": "string", "description": "Line under the title. Ideas use their author in journal.json." },
+    "screen": { "enum": ["desktop", "phone"], "default": "desktop" },
+    "save": { "type": "object", "description": "Player save to start from, for example { \"coins\": 3 }." },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Played one after the other.",
+      "items": {
+        "oneOf": [
+          { "$ref": "#/definitions/wait" },
+          { "$ref": "#/definitions/press" },
+          { "$ref": "#/definitions/hold" },
+          { "$ref": "#/definitions/point" },
+          { "$ref": "#/definitions/drag" }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 60, "description": "Duration, in seconds." },
+    "keys": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Keys held together, for example [\"ArrowRight\", \"ArrowUp\"].",
+      "items": {
+        "type": "string",
+        "pattern": "^([a-z0-9]|Arrow(Left|Right|Up|Down)|Space|Enter|Escape|Tab|Shift|Control)$"
+      }
+    },
+    "position": {
+      "type": "object",
+      "required": ["x", "y"],
+      "additionalProperties": false,
+      "description": "Position on the screen, from 0 to 1.",
+      "properties": {
+        "x": { "type": "number", "minimum": 0, "maximum": 1, "description": "0 is the left edge, 1 the right edge." },
+        "y": { "type": "number", "minimum": 0, "maximum": 1, "description": "0 is the top edge, 1 the bottom edge." }
+      }
+    },
+    "wait": {
+      "description": "Do nothing.",
+      "type": "object",
+      "required": ["action", "seconds"],
+      "additionalProperties": false,
+      "properties": { "action": { "const": "wait" }, "seconds": { "$ref": "#/definitions/seconds" } }
+    },
+    "press": {
+      "description": "Press keys briefly.",
+      "type": "object",
+      "required": ["action", "keys"],
+      "additionalProperties": false,
+      "properties": { "action": { "const": "press" }, "keys": { "$ref": "#/definitions/keys" } }
+    },
+    "hold": {
+      "description": "Hold keys down.",
+      "type": "object",
+      "required": ["action", "keys", "seconds"],
+      "additionalProperties": false,
+      "properties": {
+        "action": { "const": "hold" },
+        "keys": { "$ref": "#/definitions/keys" },
+        "seconds": { "$ref": "#/definitions/seconds" }
+      }
+    },
+    "point": {
+      "description": "Hold the mouse button or a finger in one place.",
+      "type": "object",
+      "required": ["action", "at", "seconds"],
+      "additionalProperties": false,
+      "properties": {
+        "action": { "const": "point" },
+        "at": { "$ref": "#/definitions/position" },
+        "seconds": { "$ref": "#/definitions/seconds" }
+      }
+    },
+    "drag": {
+      "description": "Hold the mouse button or a finger while moving.",
+      "type": "object",
+      "required": ["action", "from", "to", "seconds"],
+      "additionalProperties": false,
+      "properties": {
+        "action": { "const": "drag" },
+        "from": { "$ref": "#/definitions/position" },
+        "to": { "$ref": "#/definitions/position" },
+        "seconds": { "$ref": "#/definitions/seconds" }
+      }
+    }
+  }
+}
