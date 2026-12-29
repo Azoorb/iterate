@@ -13,6 +13,7 @@ Lire le fichier concerné **avant** de commencer :
 | ajouter une image ou une animation | `docs/art.md` |
 | ajouter une musique ou un bruitage | `docs/sound.md` |
 | afficher un texte | `docs/languages.md` |
+| garder la progression du joueur | `docs/saves.md` |
 
 Le code est en anglais : noms, commentaires, messages, noms de fichiers et titres du journal. Les règles de `docs/` restent en français.
 

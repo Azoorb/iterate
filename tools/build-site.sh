@@ -7,8 +7,9 @@ latest=
 for tag in $(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=version:refname); do
   mkdir -p "$out/$tag"
   git archive "$tag" | tar -x -C "$out/$tag"
+  [ ! -f "$out/$tag/version.js" ] || echo "const VERSION = '$tag';" > "$out/$tag/version.js"
   latest=$tag
 done
 [ -n "$latest" ] || { echo "no vX.Y.Z tag" >&2; exit 1; }
-git archive "$latest" | tar -x -C "$out"
+cp -R "$out/$latest/." "$out"
 echo "root: $latest"

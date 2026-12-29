@@ -82,5 +82,11 @@
     "date": "2026-12-29",
     "type": "maintenance",
     "title": "Code and file names in English"
+  },
+  {
+    "id": 15,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "Player saves that carry over to the next version"
   }
 ]

@@ -20,7 +20,6 @@ Livrer : étiqueter le dernier commit du tour et envoyer les deux ensemble, `git
 Le site (https://azoorb.github.io/iterate/) affiche la dernière étiquette à la racine et chaque version dans `/vX.Y.Z/`. Un envoi sans étiquette ne change pas le jeu en ligne.
 
 - Chemins toujours relatifs (`vendor/kaplay.js`), sinon les anciennes versions cassent.
-- Toutes les versions partagent le stockage du navigateur : préfixer chaque clé `localStorage` par `iterate-vX.Y-`.
 
 ## Bugs
 
