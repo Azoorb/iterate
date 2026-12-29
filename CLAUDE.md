@@ -9,6 +9,7 @@ Lire le fichier concerné **avant** de commencer :
 | Pour… | Lire |
 |---|---|
 | choisir, juger ou développer une idée | `docs/ideas.md` |
+| écrire ou ranger du code | `docs/code.md` |
 | committer, corriger un bug ou livrer une version | `docs/delivery.md` |
 | ajouter une image ou une animation | `docs/art.md` |
 | ajouter une musique ou un bruitage | `docs/sound.md` |

@@ -142,5 +142,11 @@
     "date": "2026-12-29",
     "type": "maintenance",
     "title": "Shorter README"
+  },
+  {
+    "id": 25,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "Main game file split into parts"
   }
 ]
