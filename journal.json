@@ -58,5 +58,11 @@
     "date": "2026-12-29",
     "type": "maintenance",
     "title": "Releases GitHub créées à chaque version"
+  },
+  {
+    "id": 11,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "Synthétiseur pour les musiques et les bruitages"
   }
 ]
