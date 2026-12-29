@@ -64,5 +64,11 @@
     "date": "2026-12-29",
     "type": "maintenance",
     "title": "Synthétiseur pour les musiques et les bruitages"
+  },
+  {
+    "id": 12,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "Architecture pour les langues"
   }
 ]
