@@ -12,26 +12,29 @@ const { FPS, playDemo } = require('./play-demo');
 
 const ROOT = path.join(__dirname, '..');
 const TIMEOUT = 300000;
+const CARD = 1.5; // seconds
 
-// Runs inside the page: shows the title, the keys held and the pointer on top of the game.
+// Runs inside the page: a title card first, then the keys held and the pointer on top of the game.
 function addOverlay(title, credit) {
   const layer = document.createElement('div');
   layer.style.cssText = `position:fixed;inset:0;z-index:2147483647;pointer-events:none;
-    color:#fff;font:bold 20px sans-serif`;
-  const box = 'position:absolute;background:#1a1c2ce6;padding:12px 18px;border-radius:6px;';
-  layer.innerHTML = `<div style="${box}left:20px;top:20px;max-width:calc(100% - 76px)"></div>
-    <div style="${box}left:20px;bottom:20px;font-size:32px"></div>
-    <div style="position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;
-      background:#41a6f666;border:3px solid #3b5dc9;box-sizing:border-box"></div>`;
-  const [caption, keys, pointer] = layer.children;
-  const line = (text, style) => Object.assign(caption.appendChild(document.createElement('div')), {
+    color:#fff;font:bold 32px sans-serif`;
+  layer.innerHTML = `<div style="position:absolute;inset:0;background:#1a1c2ce6;padding:24px;box-sizing:border-box;
+      display:flex;flex-direction:column;justify-content:center;text-align:center;gap:12px"></div>
+    <div style="position:absolute;left:20px;bottom:20px;background:#1a1c2ce6;padding:12px 18px;border-radius:6px"></div>
+    <div style="position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;
+      border:4px solid #41a6f6;box-sizing:border-box"></div>`;
+  const [card, keys, pointer] = layer.children;
+  const line = (text, style) => Object.assign(card.appendChild(document.createElement('div')), {
     textContent: text, style,
   });
-  line(title, 'font-size:26px');
-  if (credit) line(credit, 'font-weight:normal;margin-top:4px');
+  line(title, 'font-size:40px');
+  if (credit) line(credit, 'font-size:24px;font-weight:normal');
+  keys.hidden = true;
+  pointer.hidden = true;
   document.documentElement.append(layer);
-  window.showOverlay = (time, held, point) => {
-    caption.style.opacity = Math.min(1, Math.max(0, (3.5 - time) / 0.4));
+  window.showOverlay = (held, point) => {
+    card.style.display = 'none';
     keys.hidden = !held;
     keys.textContent = held;
     pointer.hidden = !point;
@@ -61,6 +64,11 @@ function encoder(file) {
   return { write: (image) => ffmpeg.stdin.write(image), end: () => { ffmpeg.stdin.end(); return done; } };
 }
 
+async function capture(send) {
+  const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 95 });
+  return Buffer.from(data, 'base64');
+}
+
 async function main() {
   const name = process.argv[2];
   if (!/^[\w-]+$/.test(name ?? '')) throw new Error('usage: node tools/record.js <idea id or scenario name>');
@@ -71,12 +79,15 @@ async function main() {
   const arrows = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' };
   const video = encoder(file);
   const { seconds, problems } = await withBrowser(path.join(ROOT, 'game'), TIMEOUT, (browser, origin) => playDemo(browser, origin, demo, {
-    onReady: (run) => run(`(${addOverlay})(${JSON.stringify(title)}, ${JSON.stringify(credit ?? '')})`),
-    onFrame: async ({ send, run, keys, point, seconds: time }) => {
+    onReady: async (run, send) => {
+      await run(`(${addOverlay})(${JSON.stringify(title)}, ${JSON.stringify(credit ?? '')})`);
+      const card = await capture(send);
+      for (let i = 0; i < CARD * FPS; i++) video.write(card);
+    },
+    onFrame: async ({ send, run, keys, point }) => {
       const held = keys.map((key) => arrows[key] ?? key).join(' + ');
-      await run(`showOverlay(${time}, ${JSON.stringify(held)}, ${JSON.stringify(point ?? null)})`);
-      const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 95 });
-      video.write(Buffer.from(data, 'base64'));
+      await run(`showOverlay(${JSON.stringify(held)}, ${JSON.stringify(point ?? null)})`);
+      video.write(await capture(send));
     },
   })).catch(async (error) => {
     await video.end().catch(() => {});
@@ -85,7 +96,7 @@ async function main() {
   });
   await video.end();
   const size = Math.ceil(fs.statSync(file).size / 1000);
-  console.log(`${problems.length ? '✗' : '✓'} videos/${name}.mp4: ${seconds.toFixed(1)} seconds, ${size} kB`);
+  console.log(`${problems.length ? '✗' : '✓'} videos/${name}.mp4: ${(CARD + seconds).toFixed(1)} seconds, ${size} kB`);
   for (const problem of problems) console.error(`  ${problem}`);
   if (problems.length) process.exitCode = 1;
 }

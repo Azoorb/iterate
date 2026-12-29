@@ -154,5 +154,11 @@
     "date": "2026-12-29",
     "type": "maintenance",
     "title": "Game files turned into JavaScript modules"
+  },
+  {
+    "id": 27,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "Clearer videos and transparent images"
   }
 ]

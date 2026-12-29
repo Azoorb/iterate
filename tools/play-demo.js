@@ -83,7 +83,7 @@ function input(send, { width, height, mobile }) {
   return { key, pointer };
 }
 
-// onReady(run) is called once the game is loaded, and onFrame(send, state) after each video frame.
+// onReady(run, send) is called once the game is loaded, and onFrame(send, state) after each video frame.
 // Without onFrame, nothing is drawn: the game runs the same way, about ten times faster.
 async function playDemo(browser, origin, demo, { onReady, onFrame, prepare, onEnd } = {}) {
   const errors = validate(demo);
@@ -110,7 +110,7 @@ async function playDemo(browser, origin, demo, { onReady, onFrame, prepare, onEn
     await run(`advanceTime(${TICK})`);
     await wait(2);
   }
-  await onReady?.(run);
+  await onReady?.(run, send);
 
   const { key, pointer } = input(send, screen);
   let count = 0;

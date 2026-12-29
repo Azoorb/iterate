@@ -31,7 +31,7 @@ function serve(root, port = 0) {
 function launch(profile) {
   const chrome = spawn(CHROME, [
     '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
-    '--mute-audio', '--enable-unsafe-swiftshader', 'about:blank',
+    '--mute-audio', '--lang=en-US', '--accept-lang=en-US', '--enable-unsafe-swiftshader', 'about:blank',
   ], { stdio: ['ignore', 'ignore', 'pipe'] });
   const address = new Promise((resolve, reject) => {
     let log = '';
