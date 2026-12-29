@@ -16,4 +16,4 @@ The full list of changes is in [journal.json](journal.json).
 
 Built with [KAPLAY](https://kaplayjs.com).
 
-The code is written by an AI and reviewed by the game's creator. It is released under the [MIT license](LICENSE). KAPLAY has [its own license](game/vendor/kaplay-LICENSE.md).
+The code is released under the [MIT license](LICENSE). KAPLAY has [its own license](game/vendor/kaplay-LICENSE.md).

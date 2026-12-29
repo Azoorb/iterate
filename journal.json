@@ -136,5 +136,11 @@
     "date": "2026-12-29",
     "type": "maintenance",
     "title": "Game files moved to their own folder"
+  },
+  {
+    "id": 24,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "Shorter README"
   }
 ]
