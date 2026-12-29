@@ -15,3 +15,5 @@ Each version stays playable forever at its own link: **[see all versions](https:
 The full list of changes is in [journal.json](journal.json).
 
 Built with [KAPLAY](https://kaplayjs.com).
+
+The code is written by an AI and reviewed by the game's creator. It is released under the [MIT license](LICENSE). KAPLAY has [its own license](vendor/kaplay-LICENSE.md).

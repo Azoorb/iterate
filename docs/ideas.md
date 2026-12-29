@@ -30,6 +30,17 @@
 - Si le développement dépasse 100 lignes, annuler et refuser l'idée.
 - Le hook compte les lignes ajoutées et supprimées par chaque idée. Il refuse aussi les lignes de plus de 120 caractères et toute modification des fichiers protégés (`vendor/`, règles, sélection, contrôle).
 
+## Téléphone
+
+Chaque idée marche au doigt comme au clavier et à la souris. Si une idée n'a pas de sens au doigt, prévoir un bouton à l'écran.
+
+## Transparence
+
+À dire dans le post de lancement et dans les règles du subreddit :
+
+- le code est écrit par une IA et relu par le créateur du jeu ;
+- le pseudo Reddit de l'auteur d'une idée retenue est publié sur GitHub, avec un lien vers son commentaire. Il peut demander à ne pas être cité **avant** la livraison : `author` vaut alors `anonymous` et `url` pointe vers le post du tour.
+
 ## Modifier et supprimer
 
 Les joueurs peuvent proposer de modifier ou de supprimer ce qui existe. Ces idées sont votées comme les autres. Une idée supprime 100 lignes au plus, comptées à part des ajouts. Tout effacer reste refusé, même quand le jeu tient en 100 lignes.
