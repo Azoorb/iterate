@@ -40,5 +40,11 @@
     "date": "2026-12-29",
     "type": "maintenance",
     "title": "Cube de départ, ajouté par le créateur avant le premier tour"
+  },
+  {
+    "id": 8,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "README et numéros de version SemVer"
   }
 ]

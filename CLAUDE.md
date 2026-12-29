@@ -1,6 +1,6 @@
 # iterate
 
-Jeu construit par intelligence collective : on part d'une page vide (`v0`) puis d'un cube qui bouge (`v1`), et chaque version ajoute les idées les mieux votées sur un forum.
+Jeu construit par intelligence collective : on part d'une page vide (`v0.1.0`) puis d'un cube qui bouge (`v0.2.0`), et chaque version ajoute les idées les mieux votées sur un forum.
 
 ## Choisir les idées d'un tour
 
@@ -31,10 +31,21 @@ Aucun serveur au lancement. Toute idée qui en demande un (sauvegarde partagée,
 
 ## Versions
 
-- Une livraison = une étiquette `vN` sur le dernier commit du tour, envoyée avec lui : `git push --atomic origin main vN`. Une étiquette publiée ne bouge plus.
-- Le site (https://azoorb.github.io/iterate/) affiche la dernière étiquette à la racine et chaque version dans `/vN/`. Un envoi sans étiquette ne change pas le jeu en ligne.
+Numéros SemVer, `vX.Y.Z` :
+
+- `Y` augmente à chaque livraison hebdomadaire (`v0.3.0`), et `Z` revient à 0.
+- `Z` augmente pour une correction livrée entre deux tours (`v0.3.1`).
+- `X` ne change que sur décision du créateur du jeu.
+
+Livrer :
+
+1. Ajouter la version en haut du tableau de `README.md`, dans un commit `maintenance`.
+2. Étiqueter ce commit et envoyer les deux ensemble : `git push --atomic origin main vX.Y.Z`. Une étiquette publiée ne bouge plus.
+
+Le site (https://azoorb.github.io/iterate/) affiche la dernière étiquette à la racine et chaque version dans `/vX.Y.Z/`. Un envoi sans étiquette ne change pas le jeu en ligne, et une étiquette absente du README bloque la publication.
+
 - Chemins toujours relatifs (`vendor/kaplay.js`), sinon les anciennes versions cassent.
-- Toutes les versions partagent le stockage du navigateur : préfixer chaque clé `localStorage` par `iterate-vN-`.
+- Toutes les versions partagent le stockage du navigateur : préfixer chaque clé `localStorage` par `iterate-vX.Y-`.
 
 ## Maintenance
 
