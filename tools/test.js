@@ -9,9 +9,10 @@ const { withBrowser } = require('./browser');
 const { playDemo } = require('./play-demo');
 
 const ROOT = path.join(__dirname, '..');
+const GAME = path.join(ROOT, 'game');
 const MINIMUM = 80; // percent of lines
 const PARALLEL = Math.max(1, Math.min(6, Math.floor(os.availableParallelism() / 2)));
-const IGNORED = /^(vendor|tools|tests|lang|experiments)\/|^(selection|version)\.js$/;
+const IGNORED = /^(vendor|lang)\/|^engine\/version\.js$/;
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
 // Each script seen by Chrome or Node, with the ranges V8 did or did not run.
@@ -33,7 +34,7 @@ function runUnitTests(folder) {
       const scripts = fs.readdirSync(folder)
         .flatMap((file) => JSON.parse(fs.readFileSync(path.join(folder, file), 'utf8')).result)
         .filter(({ url }) => url.startsWith('file:'))
-        .map(({ url, functions }) => ({ file: path.relative(ROOT, new URL(url).pathname), functions }));
+        .map(({ url, functions }) => ({ file: path.relative(GAME, new URL(url).pathname), functions }));
       resolve({ ok: !code, scripts });
     });
   });
@@ -42,7 +43,7 @@ function runUnitTests(folder) {
 async function replay(names) {
   const scripts = [];
   let ok = true;
-  await withBrowser(ROOT, 30000 + names.length * 5000, async (browser, origin) => {
+  await withBrowser(GAME, 30000 + names.length * 5000, async (browser, origin) => {
     const waiting = [...names];
     const worker = async () => {
       while (waiting.length) {
@@ -73,7 +74,7 @@ async function replay(names) {
 
 // A line is covered when at least one test ran some of it. Blank lines and comments do not count.
 function measure(file, runs) {
-  const source = read(file);
+  const source = read(`game/${file}`);
   const covered = new Uint8Array(source.length);
   for (const { functions } of runs) {
     const ran = new Uint8Array(source.length);
@@ -98,8 +99,8 @@ function measure(file, runs) {
 }
 
 function report(scripts) {
-  const files = fs.readdirSync(ROOT, { recursive: true }).map((file) => file.split(path.sep).join('/'))
-    .filter((file) => file.endsWith('.js') && !file.startsWith('.git') && !IGNORED.test(file)).sort();
+  const files = fs.readdirSync(GAME, { recursive: true }).map((file) => file.split(path.sep).join('/'))
+    .filter((file) => file.endsWith('.js') && !IGNORED.test(file)).sort();
   const results = files.map((file) => measure(file, scripts.filter((script) => script.file === file)));
   const percent = (items) => {
     const total = items.reduce((sum, item) => sum + item.total, 0);
@@ -123,7 +124,10 @@ async function main() {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'iterate-coverage-'));
   try {
     const start = Date.now();
-    const [units, demos] = await Promise.all([runUnitTests(folder), names.length ? replay(names) : { ok: true, scripts: [] }]);
+    const [units, demos] = await Promise.all([
+      runUnitTests(folder),
+      names.length ? replay(names) : { ok: true, scripts: [] },
+    ]);
     if (names.length) console.log(`${demos.ok ? '✓' : '✗'} scenarios: ${names.length} played`);
     const enough = quick || report([...units.scripts, ...demos.scripts]);
     console.log(`  ${((Date.now() - start) / 1000).toFixed(1)} seconds`);

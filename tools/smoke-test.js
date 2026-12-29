@@ -1,9 +1,9 @@
 // Opens the game in a real browser, plays at random, and fails if anything breaks.
-//   node tools/smoke-test.js [folder]   (default: the repository)
+//   node tools/smoke-test.js [folder]   (default: game)
 const path = require('path');
 const { SCREENS, openGame, wait, withBrowser } = require('./browser');
 
-const ROOT = path.resolve(process.argv[2] ?? path.join(__dirname, '..'));
+const ROOT = path.resolve(process.argv[2] ?? path.join(__dirname, '..', 'game'));
 const PLAY_TIME = 4000;
 const TIMEOUT = 25000;
 const KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'Enter', 'a', 'e'];

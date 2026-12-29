@@ -12,7 +12,7 @@
 ## Choisir les idées d'un tour
 
 - Une livraison par semaine.
-- On vise toujours 10 idées développées (`N` dans `selection.js`). S'il n'y en a pas assez de réalisables, on livre celles qu'on a.
+- On vise toujours 10 idées développées (`N` dans `tools/selection.js`). S'il n'y en a pas assez de réalisables, on livre celles qu'on a.
 - On les prend par ordre de votes (à égalité, la plus ancienne). Une idée refusée laisse sa place à la suivante.
 - Une idée qui en contredit une mieux classée passe son tour.
 
@@ -28,7 +28,7 @@
 - Code lisible : pas de minification ni de lignes entassées pour passer sous la limite.
 - Seule bibliothèque autorisée : KAPLAY, copiée dans le dépôt en version figée. Ses lignes ne comptent pas.
 - Si le développement dépasse 100 lignes, annuler et refuser l'idée.
-- Le hook compte les lignes ajoutées et supprimées par chaque idée. Il refuse aussi les lignes de plus de 120 caractères et toute modification des fichiers protégés (`vendor/`, règles, sélection, contrôle).
+- Le hook compte les lignes ajoutées et supprimées par chaque idée. Il refuse aussi les lignes de plus de 120 caractères et toute modification des fichiers protégés (`game/vendor/`, règles, sélection, contrôle).
 
 ## Téléphone
 

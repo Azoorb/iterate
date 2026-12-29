@@ -19,6 +19,8 @@ Lire le fichier concerné **avant** de commencer :
 
 Le code est en anglais : noms, commentaires, messages, noms de fichiers et titres du journal. Les règles de `docs/` restent en français.
 
+Seul `game/` est publié : le jeu, avec ses outils communs dans `game/engine/`. Tout le reste sert à le fabriquer. Ne rien ajouter à la racine.
+
 Une nouvelle règle va dans le fichier de son sujet, pas ici. Un sujet nouveau a son propre fichier et sa ligne dans ce tableau.
 
 ## Maintenance

@@ -70,7 +70,7 @@ async function main() {
   const { title, credit } = describe(name, demo);
   const arrows = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' };
   const video = encoder(file);
-  const { seconds, problems } = await withBrowser(ROOT, TIMEOUT, (browser, origin) => playDemo(browser, origin, demo, {
+  const { seconds, problems } = await withBrowser(path.join(ROOT, 'game'), TIMEOUT, (browser, origin) => playDemo(browser, origin, demo, {
     onReady: (run) => run(`(${addOverlay})(${JSON.stringify(title)}, ${JSON.stringify(credit ?? '')})`),
     onFrame: async ({ send, run, keys, point, seconds: time }) => {
       const held = keys.map((key) => arrows[key] ?? key).join(' + ');

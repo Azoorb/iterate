@@ -9,7 +9,8 @@ const FILE = 'journal.json';
 const LIMIT = 100;
 const MAX_WIDTH = 120; // anything longer is several lines crammed into one
 const PROTECTED = [
-  'vendor', '.githooks', '.github', 'tools', 'docs', 'CLAUDE.md', 'LICENSE', 'save.js', 'selection.js', 'version.js',
+  '.githooks', '.github', 'tools', 'docs', 'CLAUDE.md', 'LICENSE',
+  'game/vendor', 'game/engine/save.js', 'game/engine/version.js',
 ];
 const TYPES = ['idea', 'fix', 'maintenance'];
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
@@ -57,9 +58,9 @@ function compare(before, after) {
 // Added and removed lines in the game code, blank lines excluded. Translations are free, English texts are not.
 // A modified line counts as both.
 function changedLines(range) {
-  const translations = git('ls-files', 'lang').split('\n').filter((file) => file && file !== 'lang/en.js');
+  const translations = git('ls-files', 'game/lang').split('\n').filter((file) => file && file !== 'game/lang/en.js');
   const diff = git('diff', '--no-color', '--no-ext-diff', '-M', '-U0', ...range, '--',
-    '*.html', '*.css', '*.js', '*.mjs', ':!vendor', ':!tools', ':!tests', ':!art', ...translations.map((file) => `:!${file}`));
+    '*.html', '*.css', '*.js', '*.mjs', ':!game/vendor', ':!tools', ':!tests', ':!art', ...translations.map((file) => `:!${file}`));
   const added = [];
   const removed = [];
   let inHunk = false;

@@ -1,6 +1,6 @@
 const assert = require('node:assert');
 const test = require('node:test');
-const { N, select } = require('../selection');
+const { N, select } = require('../tools/selection');
 
 const idea = (text, votes, date = 0) => ({ text, votes, date });
 const texts = (ideas) => ideas.map(({ text }) => text).join('');

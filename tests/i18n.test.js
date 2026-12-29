@@ -5,7 +5,7 @@ const load = require('./load');
 function open(languages, search = '') {
   const warnings = [];
   const document = { documentElement: {} };
-  const game = load(['i18n.js', 'lang/en.js', 'lang/fr.js'], ['i18n', 't'], {
+  const game = load(['engine/i18n.js', 'lang/en.js', 'lang/fr.js'], ['i18n', 't'], {
     document, navigator: { languages }, location: { search }, URLSearchParams,
     console: { warn: (message) => warnings.push(message) },
   });

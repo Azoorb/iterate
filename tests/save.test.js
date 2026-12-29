@@ -14,7 +14,7 @@ function storage(initial = {}, blocked = false) {
 
 function open(VERSION, localStorage, warnings = []) {
   const console = { warn: (message) => warnings.push(message) };
-  return load(['save.js'], ['save'], { VERSION, localStorage, structuredClone, console }).save;
+  return load(['engine/save.js'], ['save'], { VERSION, localStorage, structuredClone, console }).save;
 }
 
 test('keeps values between two visits', () => {

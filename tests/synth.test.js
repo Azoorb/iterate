@@ -31,7 +31,7 @@ function open({ active = true } = {}) {
     createPeriodicWave() { return {}; }
   }
   const nodes = ['GainNode', 'DelayNode', 'OscillatorNode', 'WaveShaperNode', 'BiquadFilterNode', 'AudioBufferSourceNode'];
-  const { synth } = load(['synth.js'], ['synth'], {
+  const { synth } = load(['engine/synth.js'], ['synth'], {
     ...Object.fromEntries(nodes.map((name) => [name, Node])),
     AudioContext,
     AudioBuffer: class { getChannelData() { return new Float32Array(25); } },

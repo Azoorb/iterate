@@ -22,8 +22,8 @@ function repository(t) {
   const first = { id: 1, date: '2027-01-01', type: 'maintenance', title: 'Start' };
   git('init', '-q');
   write('journal.json', [first]);
-  write('old.js', lines(150));
-  write('save.js', 'save;\n');
+  write('game/old.js', lines(150));
+  write('game/engine/save.js', 'save;\n');
   git('add', '-A');
   git('commit', '-qm', 'start');
   return (files, ...entries) => {
@@ -39,20 +39,20 @@ function repository(t) {
 }
 
 const cases = [
-  ['a valid idea', { 'new.js': lines(100) }, {}, /accepted/],
-  ['101 lines', { 'new.js': lines(101) }, {}, /101 lines added/],
-  ['lines spread over several files', { 'a.js': lines(60), 'b.css': lines(41) }, {}, /101 lines added/],
-  ['deleting everything', { 'old.js': null }, {}, /150 lines removed/],
-  ['crammed lines', { 'new.js': 'x'.repeat(121) }, {}, /longer than 120/],
-  ['a protected file', { 'save.js': 'hacked;\n' }, {}, /protected file changed: save.js/],
-  ['free files', { 'lang/fr.js': lines(300), 'tests/a.test.js': lines(300), 'art/a.py': lines(300) }, {}, /accepted/],
-  ['English texts', { 'lang/en.js': lines(101) }, {}, /101 lines added/],
+  ['a valid idea', { 'game/new.js': lines(100) }, {}, /accepted/],
+  ['101 lines', { 'game/new.js': lines(101) }, {}, /101 lines added/],
+  ['lines spread over several files', { 'game/a.js': lines(60), 'b.css': lines(41) }, {}, /101 lines added/],
+  ['deleting everything', { 'game/old.js': null }, {}, /150 lines removed/],
+  ['crammed lines', { 'game/new.js': 'x'.repeat(121) }, {}, /longer than 120/],
+  ['a protected file', { 'game/engine/save.js': 'hacked;\n' }, {}, /protected file changed: game\/engine\/save.js/],
+  ['free files', { 'game/lang/fr.js': lines(300), 'tests/a.test.js': lines(300), 'art/a.py': lines(300) }, {}, /accepted/],
+  ['English texts', { 'game/lang/en.js': lines(101) }, {}, /101 lines added/],
   ['a missing scenario', { 'demos/2.json': null }, {}, /demos\/2.json is missing/],
   ['an invalid scenario', { 'demos/2.json': { steps: [] } }, {}, /must not be empty/],
   ['a missing author', {}, { author: '' }, /"author" is required/],
   ['a wrong id', {}, { id: 7 }, /"id" must be 2/],
   ['a wrong date', {}, { date: '2027-13-45' }, /"date" must be/],
-  ['a large fix', { 'new.js': lines(300) }, { type: 'fix' }, /accepted/],
+  ['a large fix', { 'game/new.js': lines(300) }, { type: 'fix' }, /accepted/],
 ];
 
 for (const [name, files, entry, expected] of cases) {
@@ -66,7 +66,7 @@ for (const [name, files, entry, expected] of cases) {
 
 test('needs exactly one new entry', (t) => {
   const commit = repository(t);
-  assert.match(commit({ 'new.js': 'x;\n' }), /no new entry/);
+  assert.match(commit({ 'game/new.js': 'x;\n' }), /no new entry/);
   const fix = { ...IDEA, type: 'fix' };
   assert.match(commit({}, { id: 2, ...fix }, { id: 3, ...fix }), /2 entries added/);
 });
