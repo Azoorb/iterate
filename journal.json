@@ -124,5 +124,11 @@
     "date": "2026-12-29",
     "type": "maintenance",
     "title": "Translations no longer count in the 100 lines"
+  },
+  {
+    "id": 22,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "Unit tests, replayed scenarios and minimum coverage"
   }
 ]

@@ -1,2 +1,2 @@
 #!/bin/sh
-exec node tools/check-journal.js
+node tools/check-journal.js && exec node tools/test.js --quick

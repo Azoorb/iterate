@@ -31,6 +31,8 @@ jobs:
           node-version: 24
       - name: Check the journal and the 100-line limit
         run: node tools/check-journal.js --history
+      - name: Run the tests and measure coverage
+        run: node tools/test.js
       - name: Build every version
         run: sh tools/build-site.sh _site
       - name: Play the game

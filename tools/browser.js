@@ -76,9 +76,14 @@ async function openGame(browser, origin, screen, prepare = async () => {}) {
   const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true });
   const send = (method, params) => browser.send(method, params, sessionId);
   let loaded = false;
+  let complete = false;
+  const requests = new Set();
 
   browser.listen(({ method, params, sessionId: source }) => {
     if (source !== sessionId) return;
+    if (method === 'Page.loadEventFired') complete = true;
+    if (method === 'Network.requestWillBeSent') requests.add(params.requestId);
+    if (/^Network.loading(Finished|Failed)$/.test(method)) requests.delete(params.requestId);
     if (method === 'Runtime.exceptionThrown') {
       const { exception, text } = params.exceptionDetails;
       problems.add(`error: ${(exception?.description ?? text).split('\n')[0]}`);
@@ -107,7 +112,19 @@ async function openGame(browser, origin, screen, prepare = async () => {}) {
   await send('Page.enable');
   await prepare(send);
   await send('Page.navigate', { url: `${origin}/` });
-  return { send, problems };
+  return {
+    send,
+    problems,
+    close: () => browser.send('Target.disposeBrowserContext', { browserContextId }),
+    // Resolves once the page and its files have been quiet for a moment.
+    async loaded() {
+      const end = Date.now() + 10000;
+      for (let quiet = 0; quiet < 5; quiet = complete && !requests.size ? quiet + 1 : 0) {
+        if (Date.now() > end) throw new Error('the game did not finish loading');
+        await wait(10);
+      }
+    },
+  };
 }
 
 // Serves a folder, starts Chrome, calls action(browser, origin), then cleans everything up.

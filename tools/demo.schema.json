@@ -11,6 +11,11 @@
     "credit": { "type": "string", "description": "Line under the title. Ideas use their author in journal.json." },
     "screen": { "enum": ["desktop", "phone"], "default": "desktop" },
     "save": { "type": "object", "description": "Player save to start from, for example { \"coins\": 3 }." },
+    "expect": {
+      "type": "array",
+      "description": "Conditions that must be true at the end, in JavaScript, for example \"save.get('coins') === 3\".",
+      "items": { "type": "string" }
+    },
     "steps": {
       "type": "array",
       "minItems": 1,

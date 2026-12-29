@@ -7,62 +7,11 @@
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const { SCREENS, openGame, wait, withBrowser } = require('./browser');
-const validate = require('./validate-demo');
+const { withBrowser } = require('./browser');
+const { FPS, playDemo } = require('./play-demo');
 
 const ROOT = path.join(__dirname, '..');
-const FPS = 30;
-const TICKS = 2; // game frames per video frame
-const PRESS = 0.15;
-const LONGEST = 60; // seconds
 const TIMEOUT = 300000;
-
-// Runs inside the page, before the game. Time only moves when we ask, so every video is smooth
-// and identical whatever the speed of the computer. Randomness always gives the same results.
-function controlTime() {
-  const RealDate = Date;
-  const start = RealDate.UTC(2027, 0, 1);
-  const frames = new Map();
-  const timers = new Map();
-  let now = 0;
-  let id = 0;
-  let seed = 1;
-  performance.now = () => now;
-  window.Date = class extends RealDate {
-    constructor(...args) { super(...(args.length ? args : [start + now])); }
-
-    static now() { return start + now; }
-  };
-  Math.random = () => {
-    seed = (seed * 1664525 + 1013904223) % 2 ** 32;
-    return seed / 2 ** 32;
-  };
-  const add = (map, value) => { id += 1; map.set(id, value); return id; };
-  window.requestAnimationFrame = (callback) => add(frames, callback);
-  window.cancelAnimationFrame = (key) => { frames.delete(key); };
-  const timer = (repeat) => (callback, delay = 0, ...args) => add(timers, {
-    run: () => callback(...args), at: now + Math.max(1, delay), every: repeat && Math.max(1, delay),
-  });
-  window.setTimeout = timer(false);
-  window.setInterval = timer(true);
-  window.clearTimeout = (key) => { timers.delete(key); };
-  window.clearInterval = window.clearTimeout;
-  window.advanceTime = (ms) => {
-    const target = now + ms;
-    for (;;) {
-      const [key, next] = [...timers].sort((a, b) => a[1].at - b[1].at)[0] ?? [];
-      if (!next || next.at > target) break;
-      now = Math.max(now, next.at);
-      if (next.every) next.at += next.every;
-      else timers.delete(key);
-      next.run();
-    }
-    now = target;
-    const callbacks = [...frames.values()];
-    frames.clear();
-    for (const callback of callbacks) callback(now);
-  };
-}
 
 // Runs inside the page: shows the title, the keys held and the pointer on top of the game.
 function addOverlay(title, credit) {
@@ -90,12 +39,6 @@ function addOverlay(title, credit) {
   };
 }
 
-// Turns a step of the scenario into keys and positions to hold for a duration.
-function plan({ action, keys, at, from = at, to = from, seconds }) {
-  const point = (position) => position && [position.x, position.y];
-  return { keys, from: point(from), to: point(to), duration: action === 'press' ? PRESS : seconds };
-}
-
 function describe(name, demo) {
   if (!/^\d+$/.test(name)) return { title: demo.title ?? name, credit: demo.credit };
   const journal = JSON.parse(fs.readFileSync(path.join(ROOT, 'journal.json'), 'utf8'));
@@ -118,82 +61,29 @@ function encoder(file) {
   return { write: (image) => ffmpeg.stdin.write(image), end: () => { ffmpeg.stdin.end(); return done; } };
 }
 
-function input(send, { width, height, mobile }) {
-  const key = (type, name) => send('Input.dispatchKeyEvent', {
-    type, key: name === 'Space' ? ' ' : name, code: /^[a-z]$/i.test(name) ? `Key${name.toUpperCase()}` : name,
-  });
-  const pointer = async (phase, [x, y]) => {
-    const point = { x: x * width, y: y * height };
-    if (mobile) {
-      const type = { down: 'touchStart', move: 'touchMove', up: 'touchEnd' }[phase];
-      return send('Input.dispatchTouchEvent', { type, touchPoints: phase === 'up' ? [] : [point] });
-    }
-    if (phase === 'down') await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point }); // as a real mouse
-    const type = { down: 'mousePressed', move: 'mouseMoved', up: 'mouseReleased' }[phase];
-    return send('Input.dispatchMouseEvent', { type, ...point, button: 'left', buttons: 1, clickCount: 1 });
-  };
-  return { key, pointer };
-}
-
-async function record(browser, origin, demo, { title, credit }, file) {
-  const screen = SCREENS[demo.screen ?? 'desktop'];
-  const steps = demo.steps.map(plan);
-  const length = steps.reduce((total, { duration }) => total + duration, 0);
-  if (length > LONGEST) throw new Error(`the scenario lasts ${length} seconds: ${LONGEST} at most`);
-
-  const { send, problems } = await openGame(browser, origin, screen, async (prepare) => {
-    const saved = demo.save ? `localStorage.setItem('iterate-dev', ${JSON.stringify(JSON.stringify(demo.save))});` : '';
-    await prepare('Page.addScriptToEvaluateOnNewDocument', { source: `(${controlTime})();${saved}` });
-  });
-  const run = async (expression) => {
-    const { exceptionDetails: error } = await send('Runtime.evaluate', { expression, awaitPromise: true });
-    if (error) throw new Error(error.exception?.description ?? error.text);
-  };
-  const tick = 1000 / FPS / TICKS;
-  await wait(500);
-  for (let i = 0; i < 30; i++) { // lets the game load its files
-    await run(`advanceTime(${tick})`);
-    await wait(20);
-  }
-  await run(`(${addOverlay})(${JSON.stringify(title)}, ${JSON.stringify(credit ?? '')})`);
-
-  const video = encoder(file);
-  const { key, pointer } = input(send, screen);
-  let count = 0;
-  for (const { keys, from, to, duration } of steps) {
-    for (const name of keys ?? []) await key('keyDown', name);
-    if (from) await pointer('down', from);
-    const total = Math.max(1, Math.round(duration * FPS));
-    for (let i = 1; i <= total; i++) {
-      const at = from && from.map((value, axis) => value + (to[axis] - value) * (i / total));
-      if (from && String(from) !== String(to)) await pointer('move', at);
-      const point = at && { x: at[0] * screen.width, y: at[1] * screen.height };
-      const held = (keys ?? []).join(' + ').replace(/Arrow(\w+)/g, (_, side) => (
-        { Left: '←', Right: '→', Up: '↑', Down: '↓' }[side]));
-      await run(`for (let i = 0; i < ${TICKS}; i++) advanceTime(${tick});
-        showOverlay(${count / FPS}, ${JSON.stringify(held)}, ${JSON.stringify(point ?? null)})`);
-      const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 95 });
-      video.write(Buffer.from(data, 'base64'));
-      count += 1;
-    }
-    for (const name of keys ?? []) await key('keyUp', name);
-    if (from) await pointer('up', to);
-  }
-  await video.end();
-  return { seconds: count / FPS, problems: [...problems] };
-}
-
 async function main() {
   const name = process.argv[2];
   if (!/^[\w-]+$/.test(name ?? '')) throw new Error('usage: node tools/record.js <idea id or scenario name>');
   const demo = JSON.parse(fs.readFileSync(path.join(ROOT, 'demos', `${name}.json`), 'utf8'));
-  const errors = validate(demo);
-  if (errors.length) throw new Error(`demos/${name}.json is not valid\n  ${errors.join('\n  ')}`);
   const file = path.join(ROOT, 'videos', `${name}.mp4`);
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const { seconds, problems } = await withBrowser(ROOT, TIMEOUT, (browser, origin) => (
-    record(browser, origin, demo, describe(name, demo), file)
-  ));
+  const { title, credit } = describe(name, demo);
+  const arrows = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' };
+  const video = encoder(file);
+  const { seconds, problems } = await withBrowser(ROOT, TIMEOUT, (browser, origin) => playDemo(browser, origin, demo, {
+    onReady: (run) => run(`(${addOverlay})(${JSON.stringify(title)}, ${JSON.stringify(credit ?? '')})`),
+    onFrame: async ({ send, run, keys, point, seconds: time }) => {
+      const held = keys.map((key) => arrows[key] ?? key).join(' + ');
+      await run(`showOverlay(${time}, ${JSON.stringify(held)}, ${JSON.stringify(point ?? null)})`);
+      const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 95 });
+      video.write(Buffer.from(data, 'base64'));
+    },
+  })).catch(async (error) => {
+    await video.end().catch(() => {});
+    fs.rmSync(file, { force: true });
+    throw error;
+  });
+  await video.end();
   const size = Math.ceil(fs.statSync(file).size / 1000);
   console.log(`${problems.length ? '✗' : '✓'} videos/${name}.mp4: ${seconds.toFixed(1)} seconds, ${size} kB`);
   for (const problem of problems) console.error(`  ${problem}`);

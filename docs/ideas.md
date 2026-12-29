@@ -19,12 +19,12 @@
 ## Traiter une idée
 
 1. Estimer le nombre de lignes nécessaires.
-2. 100 lignes au plus : la développer, avec son scénario vidéo (`docs/videos.md`). Sinon : la refuser et expliquer pourquoi en une ou deux phrases.
+2. 100 lignes au plus : la développer, avec son scénario vidéo (`docs/videos.md`) et ses tests (`docs/tests.md`). Sinon : la refuser et expliquer pourquoi en une ou deux phrases.
 
 ## Règle des 100 lignes
 
 - La limite vaut par idée, pas pour le jeu entier.
-- Comptent les lignes ajoutées ou modifiées (HTML, CSS, JS), hors lignes vides. Les lignes supprimées ne comptent pas et ne donnent pas de crédit.
+- Comptent les lignes ajoutées ou modifiées (HTML, CSS, JS), hors lignes vides et hors tests. Les lignes supprimées ne comptent pas et ne donnent pas de crédit.
 - Code lisible : pas de minification ni de lignes entassées pour passer sous la limite.
 - Seule bibliothèque autorisée : KAPLAY, copiée dans le dépôt en version figée. Ses lignes ne comptent pas.
 - Si le développement dépasse 100 lignes, annuler et refuser l'idée.

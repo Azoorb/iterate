@@ -15,6 +15,7 @@ Lire le fichier concerné **avant** de commencer :
 | afficher un texte | `docs/languages.md` |
 | garder la progression du joueur | `docs/saves.md` |
 | filmer une idée | `docs/videos.md` |
+| tester | `docs/tests.md` |
 
 Le code est en anglais : noms, commentaires, messages, noms de fichiers et titres du journal. Les règles de `docs/` restent en français.
 

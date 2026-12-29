@@ -15,7 +15,7 @@ Une version par livraison, jamais par commit. Numéros SemVer, `vX.Y.Z` :
 - `Z` augmente pour une correction livrée entre deux tours (`v0.2.1`).
 - `X` ne change que sur décision du créateur du jeu.
 
-Avant de livrer, lancer `node tools/smoke-test.js` : il joue au hasard sur ordinateur et sur téléphone, et signale les erreurs, les blocages et les requêtes externes. GitHub le relance et ne publie rien s'il échoue. Il ne juge pas si le jeu est bon : essayer aussi chaque idée à la main.
+Avant de livrer, lancer `node tools/test.js` (`docs/tests.md`) et `node tools/smoke-test.js` : ce dernier joue au hasard sur ordinateur et sur téléphone, et signale les erreurs, les blocages et les requêtes externes. GitHub relance les deux et ne publie rien en cas d'échec. Il ne juge pas si le jeu est bon : essayer aussi chaque idée à la main.
 
 Livrer : étiqueter le dernier commit du tour et envoyer les deux ensemble, `git push --atomic origin main vX.Y.Z`. Une étiquette publiée ne bouge plus. La release GitHub est créée toute seule, avec les idées et leurs auteurs tirés du journal (`tools/release-notes.js`).
 
