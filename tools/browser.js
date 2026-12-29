@@ -13,7 +13,7 @@ const SCREENS = {
 };
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
-function serve(root) {
+function serve(root, port = 0) {
   const server = http.createServer((request, response) => {
     const name = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     const file = path.join(root, name.endsWith('/') ? `${name}index.html` : name);
@@ -22,7 +22,10 @@ function serve(root) {
     response.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
     return fs.createReadStream(file).pipe(response);
   });
-  return new Promise((resolve) => { server.listen(0, '127.0.0.1', () => resolve(server)); });
+  return new Promise((resolve, reject) => {
+    server.on('error', reject);
+    server.listen(port, '127.0.0.1', () => resolve(server));
+  });
 }
 
 function launch(profile) {
@@ -153,4 +156,4 @@ async function withBrowser(root, limit, action) {
   }
 }
 
-module.exports = { SCREENS, openGame, wait, withBrowser };
+module.exports = { SCREENS, openGame, serve, wait, withBrowser };

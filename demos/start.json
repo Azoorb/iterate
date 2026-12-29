@@ -13,5 +13,5 @@
     { "action": "drag", "from": { "x": 0.75, "y": 0.7 }, "to": { "x": 0.5, "y": 0.5 }, "seconds": 1.4 },
     { "action": "wait", "seconds": 0.7 }
   ],
-  "expect": ["Math.abs(cube.pos.x - 640) < 1", "Math.abs(cube.pos.y - 360) < 1"]
+  "expect": ["k.get('cube')[0].pos.dist(k.center()) < 1"]
 }

@@ -1,6 +1,9 @@
+import { k } from '../engine/k.js';
+
 // The cube, where everything started.
-function addCube() {
+export function addCube() {
   return k.add([
+    'cube',
     k.rect(48, 48),
     k.pos(k.center()),
     k.anchor('center'),

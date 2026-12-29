@@ -1,2 +1,2 @@
-i18n.add('fr', {
-});
+export const fr = {
+};

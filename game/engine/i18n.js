@@ -9,7 +9,10 @@
 //
 // The language is the browser's, or the one in the address (?lang=fr).
 // A text missing from a language shows in English.
-const i18n = (() => {
+import { en } from '../lang/en.js';
+import { fr } from '../lang/fr.js';
+
+export const i18n = (() => {
   const REFERENCE = 'en';
   const texts = {};
   let language = REFERENCE;
@@ -57,4 +60,7 @@ const i18n = (() => {
   };
 })();
 
-const t = i18n.translate;
+i18n.add('en', en);
+i18n.add('fr', fr);
+
+export const t = i18n.translate;

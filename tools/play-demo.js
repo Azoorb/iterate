@@ -99,7 +99,9 @@ async function playDemo(browser, origin, demo, { onReady, onFrame, prepare, onEn
     await prepare?.(command);
   });
   const run = async (expression) => {
-    const { result, exceptionDetails: error } = await send('Runtime.evaluate', { expression, returnByValue: true });
+    const { result, exceptionDetails: error } = await send('Runtime.evaluate', {
+      expression, returnByValue: true, awaitPromise: true,
+    });
     if (error) throw new Error(error.exception?.description ?? error.text);
     return result.value;
   };
@@ -134,7 +136,10 @@ async function playDemo(browser, origin, demo, { onReady, onFrame, prepare, onEn
     if (from) await pointer('up', to);
   }
   for (const condition of demo.expect ?? []) {
-    const met = await run(condition).catch((error) => { problems.add(`expect: ${error.message.split('\n')[0]}`); });
+    const met = await run(`(async () => {
+      const [{ k }, { save }] = await Promise.all([import('/engine/k.js'), import('/engine/save.js')]);
+      return Boolean(${condition});
+    })()`).catch((error) => { problems.add(`expect: ${error.message.split('\n')[0]}`); });
     if (!met) problems.add(`not true at the end: ${condition}`);
   }
   await onEnd?.(send);

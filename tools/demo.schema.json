@@ -13,7 +13,7 @@
     "save": { "type": "object", "description": "Player save to start from, for example { \"coins\": 3 }." },
     "expect": {
       "type": "array",
-      "description": "Conditions that must be true at the end, in JavaScript, for example \"save.get('coins') === 3\".",
+      "description": "Conditions that must be true at the end, in JavaScript, using k and save, for example \"save.get('coins') === 3\".",
       "items": { "type": "string" }
     },
     "steps": {

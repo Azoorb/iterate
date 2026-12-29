@@ -1,2 +1,2 @@
-i18n.add('en', {
-});
+export const en = {
+};

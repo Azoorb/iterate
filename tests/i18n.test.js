@@ -1,11 +1,15 @@
 const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
 const test = require('node:test');
 const load = require('./load');
+
+const LANGUAGES = fs.readdirSync(path.join(__dirname, '..', 'game', 'lang')).map((file) => path.parse(file).name);
 
 function open(languages, search = '') {
   const warnings = [];
   const document = { documentElement: {} };
-  const game = load(['engine/i18n.js', 'lang/en.js', 'lang/fr.js'], ['i18n', 't'], {
+  const game = load([...LANGUAGES.map((code) => `lang/${code}.js`), 'engine/i18n.js'], ['i18n', 't'], {
     document, navigator: { languages }, location: { search }, URLSearchParams,
     console: { warn: (message) => warnings.push(message) },
   });
@@ -21,7 +25,7 @@ test('picks the language of the player', () => {
   assert.equal(open(['en'], '?lang=fr').i18n.language, 'fr');
   assert.equal(open(['fr'], '?lang=constructor').i18n.language, 'fr');
   assert.equal(open(['fr']).document.documentElement.lang, 'fr');
-  assert.equal([...open(['fr']).i18n.languages].join(), 'en,fr');
+  assert.deepEqual([...open(['fr']).i18n.languages].sort(), LANGUAGES, 'every file in lang/ is used');
 });
 
 test('fills in values and plurals', () => {
@@ -47,10 +51,8 @@ test('refuses an unknown language', () => {
 });
 
 test('every translation exists in English', () => {
-  const texts = {};
-  const i18n = { add: (code, entries) => { texts[code] = entries; } };
-  load(['lang/en.js', 'lang/fr.js'], [], { i18n });
-  for (const [code, entries] of Object.entries(texts)) {
-    for (const key of Object.keys(entries)) assert.ok(key in texts.en, `${code}: ${key} is not in lang/en.js`);
+  const texts = load(LANGUAGES.map((code) => `lang/${code}.js`), LANGUAGES);
+  for (const code of LANGUAGES) {
+    for (const key of Object.keys(texts[code])) assert.ok(key in texts.en, `${code}: ${key} is not in lang/en.js`);
   }
 });

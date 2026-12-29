@@ -6,7 +6,9 @@
 //
 // Every published version stays playable, so each one has its own save. The first
 // time a player opens a new version, it starts from a copy of the previous save.
-const save = (() => {
+import { VERSION } from './version.js';
+
+export const save = (() => {
   const PREFIX = 'iterate-v';
   const [major, minor] = VERSION.match(/\d+/g)?.map(Number) ?? [Infinity, 0]; // dev comes after everything
   const KEY = VERSION === 'dev' ? 'iterate-dev' : `${PREFIX}${major}.${minor}`;

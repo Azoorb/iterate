@@ -13,7 +13,7 @@
 //   synth.muted = true;
 //
 // A note is name:length, in eighth notes. "-" is a rest, "A4+C5:2" a chord.
-const synth = (() => {
+export const synth = (() => {
   const LOOKAHEAD = 1.5; // seconds scheduled ahead, enough for a throttled background tab
   const SEMITONES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   const INSTRUMENTS = {
