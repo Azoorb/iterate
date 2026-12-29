@@ -112,5 +112,11 @@
     "date": "2026-12-29",
     "type": "maintenance",
     "title": "Named fields and a JSON schema for video scenarios"
+  },
+  {
+    "id": 20,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "Every idea must come with its video scenario"
   }
 ]

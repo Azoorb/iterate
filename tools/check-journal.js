@@ -1,8 +1,9 @@
 // Checks that every commit adds one entry to journal.json,
-// and that an idea adds at most 100 lines and removes at most 100.
+// and that an idea adds at most 100 lines, removes at most 100, and comes with its video scenario.
 //   node tools/check-journal.js            the commit being made (pre-commit hook)
 //   node tools/check-journal.js --history  every commit already made
 const { execFileSync } = require('child_process');
+const validateDemo = require('./validate-demo');
 
 const FILE = 'journal.json';
 const LIMIT = 100;
@@ -88,13 +89,33 @@ function checkSize(label, range) {
   return errors;
 }
 
+// Each idea has its own scenario file. Its content is only checked when the idea is committed:
+// if the format changes later, old scenarios must not block new versions.
+function checkDemo(id, revision) {
+  const file = `demos/${id}.json`;
+  let text;
+  try {
+    text = git('show', `${revision}:${file}`);
+  } catch {
+    return [`${file} is missing: every idea needs its video scenario`];
+  }
+  if (revision) return [];
+  try {
+    return validateDemo(JSON.parse(text)).map((error) => `${file}: ${error}`);
+  } catch (error) {
+    return [`${file} is not valid JSON: ${error.message}`];
+  }
+}
+
 function check(label, before, after) {
   let errors;
   try {
     const entries = read(after);
     errors = compare(read(before), entries);
     const range = after ? [before, after] : ['--cached', before];
-    if (!errors.length && entries.at(-1).type === 'idea') errors = checkSize(label, range);
+    if (!errors.length && entries.at(-1).type === 'idea') {
+      errors = [...checkDemo(entries.at(-1).id, after), ...checkSize(label, range)];
+    }
   } catch (error) {
     errors = [`check failed: ${error.message}`];
   }

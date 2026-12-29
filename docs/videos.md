@@ -2,7 +2,7 @@
 
 Chaque idée développée a son scénario, qui sert à la filmer pour Reddit. Il va dans le même commit que l'idée et ne compte pas dans les 100 lignes.
 
-- Fichier : `demos/<id>.json`, avec l'`id` de l'idée dans `journal.json`. La vidéo affiche son titre et son auteur.
+- Un fichier par idée : `demos/<id>.json`, avec l'`id` de l'idée dans `journal.json`. Le hook refuse une idée sans scénario valide. La vidéo affiche son titre et son auteur.
 - Filmer : `node tools/record.js <id>`. La vidéo va dans `videos/`, qui n'est pas dans git.
 - Format : `tools/demo.schema.json` décrit chaque action et ses champs. Commencer le fichier par `"$schema": "../tools/demo.schema.json"` pour avoir l'autocomplétion, et partir de `demos/start.json` comme exemple.
 - Montrer l'idée dans les 3 premières secondes, et viser 5 à 15 secondes en tout.
