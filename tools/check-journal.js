@@ -57,11 +57,12 @@ function compare(before, after) {
   return after.slice(old.length).flatMap((entry, i) => checkEntry(entry, old.length + i + 1));
 }
 
-// Added and removed lines in the game code, blank lines excluded.
+// Added and removed lines in the game code, blank lines excluded. Translations are free, English texts are not.
 // A modified line counts as both.
 function changedLines(range) {
+  const translations = git('ls-files', 'lang').split('\n').filter((file) => file && file !== 'lang/en.js');
   const diff = git('diff', '--no-color', '--no-ext-diff', '-M', '-U0', ...range, '--',
-    '*.html', '*.css', '*.js', '*.mjs', ':!vendor', ':!tools');
+    '*.html', '*.css', '*.js', '*.mjs', ':!vendor', ':!tools', ...translations.map((file) => `:!${file}`));
   const added = [];
   const removed = [];
   let inHunk = false;

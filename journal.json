@@ -118,5 +118,11 @@
     "date": "2026-12-29",
     "type": "maintenance",
     "title": "Every idea must come with its video scenario"
+  },
+  {
+    "id": 21,
+    "date": "2026-12-29",
+    "type": "maintenance",
+    "title": "Translations no longer count in the 100 lines"
   }
 ]
