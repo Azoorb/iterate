@@ -1,6 +1,6 @@
 # iterate
 
-Jeu construit par intelligence collective : on part d'une page vide, et chaque version ajoute les idées les mieux votées sur un forum.
+Jeu construit par intelligence collective : on part d'une page vide (`v0`) puis d'un cube qui bouge (`v1`), et chaque version ajoute les idées les mieux votées sur un forum.
 
 ## Choisir les idées d'un tour
 
@@ -58,7 +58,7 @@ Les joueurs peuvent proposer de modifier ou de supprimer ce qui existe. Ces idé
 - La limite vaut par idée, pas pour le jeu entier.
 - Comptent les lignes ajoutées ou modifiées (HTML, CSS, JS), hors lignes vides. Les lignes supprimées ne comptent pas et ne donnent pas de crédit.
 - Code lisible : pas de minification ni de lignes entassées pour passer sous la limite.
-- Seule bibliothèque autorisée : KAPLAY, copiée dans le dépôt en version figée et chargée à la première idée qui en a besoin. Ses lignes ne comptent pas.
+- Seule bibliothèque autorisée : KAPLAY, copiée dans le dépôt en version figée. Ses lignes ne comptent pas.
 - Si le développement dépasse 100 lignes, annuler et refuser l'idée.
 - Le hook compte les lignes ajoutées et supprimées par chaque idée. Il refuse aussi les lignes de plus de 120 caractères et toute modification des fichiers protégés (`vendor/`, règles, sélection, contrôle).
 
